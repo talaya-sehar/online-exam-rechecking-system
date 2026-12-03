@@ -1,0 +1,140 @@
+:root {
+    --uog-navy: #173c6f;
+    --uog-blue: #004a99;
+    --uog-light-blue: #e8f1fa;
+}
+
+body {
+    background: linear-gradient(135deg, #f0f4f9 0%, #d9e6f5 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top University Banner Header */
+/* University Official Banner Header - Full Edge-to-Edge */
+/* University Official Banner Header - Proportional & Uncropped */
+/* University Official Banner Header - Full Edge-to-Edge */
+
+
+.uog-topbar {
+    background-color: #173c6f;
+    border-bottom: 1px solid #0056b3;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.uog-banner-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Main Login Card */
+.login-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+.login-card {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(23, 60, 111, 0.16);
+    max-width: 960px;
+    width: 100%;
+    border: 1px solid #d0dfef;
+}
+
+/* Left Info Panel */
+.info-panel {
+    background: linear-gradient(160deg, #173c6f 0%, #00509e 100%);
+    color: #ffffff;
+    padding: 42px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.portal-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 12px 15px;
+    border-radius: 10px;
+    border-left: 3px solid #66b2ff;
+}
+
+.feature-icon {
+    font-size: 1.35rem;
+    color: #8cc4ff;
+    margin-top: 2px;
+}
+
+/* Right Form Panel */
+.form-panel {
+    padding: 45px 40px;
+    background-color: #ffffff;
+}
+
+.form-heading {
+    color: var(--uog-navy);
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 11px 14px;
+    border: 1.5px solid #cbd8e8;
+    font-size: 0.95rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--uog-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 74, 153, 0.15);
+}
+
+.btn-uog {
+    background-color: var(--uog-navy);
+    border: none;
+    color: #ffffff;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.25s ease;
+}
+
+.btn-uog:hover {
+    background-color: var(--uog-blue);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(23, 60, 111, 0.25);
+}
+
+.uog-footer {
+    background-color: var(--uog-navy);
+    color: #cbdcf0;
+    text-align: center;
+    padding: 12px;
+    font-size: 0.82rem;
+}

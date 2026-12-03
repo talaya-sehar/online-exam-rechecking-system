@@ -1,0 +1,133 @@
+package edu.uog.online_exam_rechecking_system.service;
+
+import edu.uog.online_exam_rechecking_system.model.ExamResult;
+import edu.uog.online_exam_rechecking_system.model.RecheckingRequest;
+import edu.uog.online_exam_rechecking_system.model.User;
+import edu.uog.online_exam_rechecking_system.repository.ExamResultRepository;
+import edu.uog.online_exam_rechecking_system.repository.RecheckingRequestRepository;
+import edu.uog.online_exam_rechecking_system.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+@Service
+public class RecheckingService {
+
+    private final ExamResultRepository examResultRepository;
+    private final RecheckingRequestRepository recheckingRequestRepository;
+    private final UserRepository userRepository;
+
+    public RecheckingService(ExamResultRepository examResultRepository,
+                             RecheckingRequestRepository recheckingRequestRepository,
+                             UserRepository userRepository) {
+        this.examResultRepository = examResultRepository;
+        this.recheckingRequestRepository = recheckingRequestRepository;
+        this.userRepository = userRepository;
+    }
+
+    // BR-01: Seven-Day Submission Deadline (Day 0 to Day 7 allowed)
+    public boolean isWithinSevenDayDeadline(LocalDate announcementDate, LocalDate submissionDate) {
+        long daysElapsed = ChronoUnit.DAYS.between(announcementDate, submissionDate);
+        return daysElapsed >= 0 && daysElapsed <= 7;
+    }
+
+    // BR-02: One Request Per Subject
+    public boolean hasExistingRequestForSubject(ExamResult examResult) {
+        return recheckingRequestRepository.existsByExamResult(examResult);
+    }
+
+    // Student Workflow: Submit Rechecking Request applying both BR-01 and BR-02
+    public RecheckingRequest submitRequest(Integer resultId, User student, String reason, LocalDate submissionDate) {
+        ExamResult result = examResultRepository.findById(resultId)
+                .orElseThrow(() -> new IllegalArgumentException("Selected subject result not found."));
+
+        if (!result.getStudent().getUserId().equals(student.getUserId())) {
+            throw new IllegalArgumentException("Unauthorized: This result does not belong to you.");
+        }
+
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new IllegalArgumentException("Please enter a valid written reason for rechecking.");
+        }
+
+        if (hasExistingRequestForSubject(result)) {
+            throw new IllegalStateException("BR-02 Violation: You have already submitted a rechecking request for " + result.getSubjectCode() + ".");
+        }
+
+        if (!isWithinSevenDayDeadline(result.getAnnouncementDate(), submissionDate)) {
+            long days = ChronoUnit.DAYS.between(result.getAnnouncementDate(), submissionDate);
+            throw new IllegalStateException("BR-01 Violation: 7-day deadline has expired (" + days + " days have passed since result announcement).");
+        }
+
+        RecheckingRequest request = new RecheckingRequest();
+        request.setExamResult(result);
+        request.setStudent(student);
+        request.setReason(reason.trim());
+        request.setSubmissionDate(submissionDate);
+        request.setStatus("PENDING");
+        request.setOriginalMarks(result.getObtainedMarks());
+
+        return recheckingRequestRepository.save(request);
+    }
+
+    // Admin Workflow: Approve or Reject a Rechecking Request
+    @Transactional
+    public void processRequestDecision(Integer requestId, String decision, Integer revisedMarks, String adminComments) {
+        RecheckingRequest request = recheckingRequestRepository.findById(requestId)
+                .orElseThrow(() -> new IllegalArgumentException("Rechecking request not found."));
+
+        if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
+            throw new IllegalStateException("This request has already been finalized (" + request.getStatus() + ").");
+        }
+
+        if (adminComments == null || adminComments.trim().isEmpty()) {
+            throw new IllegalArgumentException("Official remarks are required before finalizing a decision.");
+        }
+
+        ExamResult examResult = request.getExamResult();
+
+        if ("APPROVED".equalsIgnoreCase(decision)) {
+            if (revisedMarks == null || revisedMarks < 0 || revisedMarks > examResult.getTotalMarks()) {
+                throw new IllegalArgumentException("Revised marks must be between 0 and " + examResult.getTotalMarks() + ".");
+            }
+            request.setStatus("APPROVED");
+            request.setRevisedMarks(revisedMarks);
+            request.setAdminComments(adminComments.trim());
+
+            // Update the student's official result marks as well
+            examResult.setObtainedMarks(revisedMarks);
+            examResultRepository.save(examResult);
+
+        } else if ("REJECTED".equalsIgnoreCase(decision)) {
+            request.setStatus("REJECTED");
+            request.setRevisedMarks(request.getOriginalMarks());
+            request.setAdminComments(adminComments.trim());
+        } else {
+            throw new IllegalArgumentException("Invalid decision action.");
+        }
+
+        recheckingRequestRepository.save(request);
+    }
+
+    // Admin Workflow: Publish New Examination Result
+    public void publishNewResult(Integer studentUserId, String subjectCode, String subjectName,
+                                 Integer obtainedMarks, Integer totalMarks, LocalDate announcementDate) {
+        User student = userRepository.findById(studentUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Selected student not found."));
+
+        if (obtainedMarks < 0 || obtainedMarks > totalMarks) {
+            throw new IllegalArgumentException("Obtained marks cannot exceed total marks (" + totalMarks + ").");
+        }
+
+        ExamResult result = new ExamResult();
+        result.setStudent(student);
+        result.setSubjectCode(subjectCode.trim().toUpperCase());
+        result.setSubjectName(subjectName.trim());
+        result.setObtainedMarks(obtainedMarks);
+        result.setTotalMarks(totalMarks);
+        result.setAnnouncementDate(announcementDate != null ? announcementDate : LocalDate.now());
+
+        examResultRepository.save(result);
+    }
+}

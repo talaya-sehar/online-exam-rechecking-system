@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | UOG Online Exam Re-checking System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom UOG Theme CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- University Official Banner Header -->
+    <!-- University Official Header -->
+    <header class="uog-topbar">
+        <div class="container-fluid px-0">
+            <img th:src="@{/images/uog-banner.png}" alt="University of Gujrat Banner" class="uog-banner-img">
+        </div>
+    </header>
+
+    <!-- Main Login Container -->
+    <main class="login-wrapper">
+        <div class="login-card row g-0">
+
+            <!-- Left Column: Clean & Minimal -->
+            <div class="col-lg-6 info-panel">
+                <div>
+                    <span class="portal-badge">
+                        <i class="bi bi-mortarboard me-2"></i> Student Examination Services
+                    </span>
+                    <h2 class="fw-bold mb-4" style="letter-spacing: -0.5px;">Online Exam Re-checking Request System</h2>
+
+                    <!-- Feature 1 (Heading Only) -->
+                    <div class="feature-item align-items-center mb-3">
+                        <div class="feature-icon-wrapper mt-0"><i class="bi bi-file-earmark-check"></i></div>
+                        <div class="feature-title mb-0">Digital Rechecking Submission</div>
+                    </div>
+
+                    <!-- Feature 2 (Heading Only) -->
+                    <div class="feature-item align-items-center mb-3">
+                        <div class="feature-icon-wrapper mt-0"><i class="bi bi-clock"></i></div>
+                        <div class="feature-title mb-0">Real-Time Status Tracking</div>
+                    </div>
+
+                    <!-- Feature 3 (Heading Only) -->
+                    <div class="feature-item align-items-center mb-0">
+                        <div class="feature-icon-wrapper mt-0"><i class="bi bi-award"></i></div>
+                        <div class="feature-title mb-0">Transparent Marks Revision</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-light border-opacity-10 small opacity-75">
+                    <i class="bi bi-info-circle me-1"></i> Requests are accepted within 7 days of result publication.
+                </div>
+            </div>
+
+            <!-- Right Column: Account Login Form -->
+            <div class="col-lg-6 form-panel d-flex flex-column justify-content-center">
+                <div class="mb-4">
+                    <h3 class="form-heading">Account Login</h3>
+                    <p class="text-muted small">Sign in using your University of Gujrat credentials</p>
+                </div>
+
+                <!-- Error Alert -->
+                <div th:if="${param.error}" class="alert alert-danger py-2 small border-0" role="alert" style="background-color: #fdf2f2; color: #9b1c1c;">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    <span th:text="${session.LOGIN_ERROR != null ? session.LOGIN_ERROR : 'Invalid University ID, Password, or Role.'}"></span>
+                </div>
+
+                <!-- Logout Alert -->
+                <div th:if="${param.logout}" class="alert alert-success py-2 small border-0" role="alert" style="background-color: #f3faf4; color: #03543f;">
+                    <i class="bi bi-check-circle-fill me-1"></i> You have been logged out.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-semibold text-secondary small">User Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="STUDENT" selected>Student</option>
+                            <option value="ADMIN">Exam Officer / Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold text-secondary small">University ID / Roll No</label>
+                        <input type="text" class="form-control" id="username" name="username"
+                               placeholder="e.g., 25011598-001 or admin" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold text-secondary small">Password</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="••••••••" required>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-uog">Login to Portal</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="uog-footer">
+        &copy; 2026 University of Gujrat &bull; Online Exam Re-checking Request System
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

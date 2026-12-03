@@ -49,10 +49,17 @@ public class DashboardController {
                 .map(r -> r.getExamResult().getResultId())
                 .collect(Collectors.toSet());
 
+        LocalDate today = LocalDate.now();
+        Set<Integer> expiredResultIds = results.stream()
+                .filter(r -> !recheckingService.isWithinSevenDayDeadline(r.getAnnouncementDate(), today))
+                .map(ExamResult::getResultId)
+                .collect(Collectors.toSet());
+
         model.addAttribute("user", student);
         model.addAttribute("results", results);
         model.addAttribute("requests", requests);
         model.addAttribute("requestedResultIds", requestedResultIds);
+        model.addAttribute("expiredResultIds", expiredResultIds);
         return "student-dashboard";
     }
 

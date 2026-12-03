@@ -29,6 +29,9 @@ public class RecheckingService {
 
     // BR-01: Seven-Day Submission Deadline (Day 0 to Day 7 allowed)
     public boolean isWithinSevenDayDeadline(LocalDate announcementDate, LocalDate submissionDate) {
+        if (announcementDate == null || submissionDate == null) {
+            return false;
+        }
         long daysElapsed = ChronoUnit.DAYS.between(announcementDate, submissionDate);
         return daysElapsed >= 0 && daysElapsed <= 7;
     }

@@ -83,10 +83,13 @@
                                         <i class="bi bi-check2-all me-1"></i> Already Requested
                                     </span>
                                     <button th:unless="${requestedResultIds.contains(res.resultId)}"
+                                            th:with="isExpired=${expiredResultIds.contains(res.resultId)}"
                                             type="button"
-                                            class="btn btn-sm btn-uog"
-                                            data-bs-toggle="modal"
-                                            th:data-bs-target="'#requestModal-' + ${res.resultId}">
+                                            class="btn btn-sm"
+                                            th:classappend="${isExpired} ? 'btn-secondary' : 'btn-uog'"
+                                            th:disabled="${isExpired}"
+                                            th:attr="data-bs-toggle=${isExpired ? null : 'modal'}, data-bs-target=${isExpired ? null : '#requestModal-' + res.resultId}"
+                                            th:title="${isExpired ? '7-day re-checking deadline has expired' : 'Apply for Re-checking'}">
                                         <i class="bi bi-pencil-square me-1"></i> Apply for Re-checking
                                     </button>
                                 </td>
@@ -150,7 +153,11 @@
         </div>
 
         <!-- Modals for Submitting Rechecking Request -->
-        <div th:each="res : ${results}" th:id="'requestModal-' + ${res.resultId}" class="modal fade" tabindex="-1">
+        <div th:each="res : ${results}"
+             th:if="${!requestedResultIds.contains(res.resultId) and !expiredResultIds.contains(res.resultId)}"
+             th:id="'requestModal-' + ${res.resultId}"
+             class="modal fade"
+             tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <form th:action="@{/student/submit-request}" method="post">

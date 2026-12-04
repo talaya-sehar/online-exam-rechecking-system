@@ -133,4 +133,17 @@ public class DashboardController {
         }
         return "redirect:/admin/dashboard";
     }
+    
+    @PostMapping("/admin/update-result")
+    public String updateResult(@RequestParam("resultId") Integer resultId,
+                               @RequestParam("obtainedMarks") Integer obtainedMarks,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            recheckingService.updateResultMarks(resultId, obtainedMarks);
+            redirectAttributes.addFlashAttribute("successMessage", "Examination marks updated successfully!");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/dashboard";
+    }
 }

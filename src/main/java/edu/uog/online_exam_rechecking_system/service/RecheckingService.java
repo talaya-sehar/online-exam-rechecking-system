@@ -118,7 +118,12 @@ public class RecheckingService {
                                  Integer obtainedMarks, Integer totalMarks, LocalDate announcementDate) {
         User student = userRepository.findById(studentUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Selected student not found."));
-
+        
+                String cleanCode = subjectCode.trim().toUpperCase();
+                
+        if (examResultRepository.existsByStudentAndSubjectCodeIgnoreCase(student, cleanCode)) {
+            throw new IllegalStateException("FR-08 Violation: A result for " + cleanCode + " already exists for " + student.getUniversityId() + ".");
+        }
         if (obtainedMarks < 0 || obtainedMarks > totalMarks) {
             throw new IllegalArgumentException("Obtained marks cannot exceed total marks (" + totalMarks + ").");
         }

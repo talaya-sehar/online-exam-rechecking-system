@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ExamResultRepository extends JpaRepository<ExamResult, Integer> {
     List<ExamResult> findByStudentOrderByAnnouncementDateDesc(User student);
+    boolean existsByStudentAndSubjectCodeIgnoreCase(User student, String subjectCode);
 }

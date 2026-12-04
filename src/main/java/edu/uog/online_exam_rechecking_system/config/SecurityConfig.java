@@ -12,11 +12,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Bean
-    @SuppressWarnings("deprecation")
+   @Bean
     public PasswordEncoder passwordEncoder() {
-        // Keeps password checking simple for student demonstration with SQL Server script
-        return NoOpPasswordEncoder.getInstance();
+        return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
     }
 
     @Bean

@@ -41,7 +41,7 @@ public class RecheckingService {
         return recheckingRequestRepository.existsByExamResult(examResult);
     }
 
-    // Student Workflow: Submit Rechecking Request applying both BR-01 and BR-02
+    // Student Workflow: Submit Rechecking Request applying FR-12, FR-13, BR-01, and BR-02
     public RecheckingRequest submitRequest(Integer resultId, User student, String reason, LocalDate submissionDate) {
         ExamResult result = examResultRepository.findById(resultId)
                 .orElseThrow(() -> new IllegalArgumentException("Selected subject result not found."));
@@ -50,14 +50,21 @@ public class RecheckingService {
             throw new IllegalArgumentException("Unauthorized: This result does not belong to you.");
         }
 
-        if (reason == null || reason.trim().isEmpty()) {
-            throw new IllegalArgumentException("Please enter a valid written reason for rechecking.");
+        // FR-12 & FR-13: Reason must be between 10 and 500 characters
+        String trimmedReason = (reason == null) ? "" : reason.trim();
+        if (trimmedReason.length() < 10) {
+            throw new IllegalArgumentException("FR-12 Violation: Written reason must be at least 10 characters long.");
+        }
+        if (trimmedReason.length() > 500) {
+            throw new IllegalArgumentException("FR-13 Violation: Written reason cannot exceed 500 characters.");
         }
 
+        // BR-02: One request per subject
         if (hasExistingRequestForSubject(result)) {
             throw new IllegalStateException("BR-02 Violation: You have already submitted a rechecking request for " + result.getSubjectCode() + ".");
         }
 
+        // BR-01: Seven-day deadline
         if (!isWithinSevenDayDeadline(result.getAnnouncementDate(), submissionDate)) {
             long days = ChronoUnit.DAYS.between(result.getAnnouncementDate(), submissionDate);
             throw new IllegalStateException("BR-01 Violation: 7-day deadline has expired (" + days + " days have passed since result announcement).");
@@ -66,7 +73,7 @@ public class RecheckingService {
         RecheckingRequest request = new RecheckingRequest();
         request.setExamResult(result);
         request.setStudent(student);
-        request.setReason(reason.trim());
+        request.setReason(trimmedReason);
         request.setSubmissionDate(submissionDate);
         request.setStatus("PENDING");
         request.setOriginalMarks(result.getObtainedMarks());
@@ -98,7 +105,6 @@ public class RecheckingService {
             request.setRevisedMarks(revisedMarks);
             request.setAdminComments(adminComments.trim());
 
-            // Update the student's official result marks as well
             examResult.setObtainedMarks(revisedMarks);
             examResultRepository.save(examResult);
 
@@ -113,29 +119,46 @@ public class RecheckingService {
         recheckingRequestRepository.save(request);
     }
 
-    // Admin Workflow: Publish New Examination Result
+    // Admin Workflow: Publish New Examination Result (enforces FR-07 and FR-08)
     public void publishNewResult(Integer studentUserId, String subjectCode, String subjectName,
                                  Integer obtainedMarks, Integer totalMarks, LocalDate announcementDate) {
         User student = userRepository.findById(studentUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Selected student not found."));
-        
-                String cleanCode = subjectCode.trim().toUpperCase();
-                
+
+        String cleanCode = subjectCode.trim().toUpperCase();
+
+        // FR-08: Reject duplicate result for same student and subject
         if (examResultRepository.existsByStudentAndSubjectCodeIgnoreCase(student, cleanCode)) {
             throw new IllegalStateException("FR-08 Violation: A result for " + cleanCode + " already exists for " + student.getUniversityId() + ".");
         }
-        if (obtainedMarks < 0 || obtainedMarks > totalMarks) {
-            throw new IllegalArgumentException("Obtained marks cannot exceed total marks (" + totalMarks + ").");
+
+        // FR-07: Reject marks outside 0 to 100
+        if (obtainedMarks == null || obtainedMarks < 0 || obtainedMarks > totalMarks || totalMarks > 100) {
+            throw new IllegalArgumentException("FR-07 Violation: Marks must be between 0 and " + totalMarks + " (max 100).");
         }
 
         ExamResult result = new ExamResult();
         result.setStudent(student);
-        result.setSubjectCode(subjectCode.trim().toUpperCase());
+        result.setSubjectCode(cleanCode);
         result.setSubjectName(subjectName.trim());
         result.setObtainedMarks(obtainedMarks);
         result.setTotalMarks(totalMarks);
         result.setAnnouncementDate(announcementDate != null ? announcementDate : LocalDate.now());
 
+        examResultRepository.save(result);
+    }
+
+    // Admin Workflow: Update Marks of an Existing Result (FR-09)
+    @Transactional
+    public void updateResultMarks(Integer resultId, Integer updatedMarks) {
+        ExamResult result = examResultRepository.findById(resultId)
+                .orElseThrow(() -> new IllegalArgumentException("Result record not found."));
+
+        if (updatedMarks == null || updatedMarks < 0 || updatedMarks > result.getTotalMarks()) {
+            throw new IllegalArgumentException("FR-07 Violation: Updated marks must be between 0 and " + result.getTotalMarks() + ".");
+        }
+
+        result.setObtainedMarks(updatedMarks);
         examResultRepository.save(result);
     }
 }

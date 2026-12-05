@@ -146,4 +146,20 @@ public class DashboardController {
         }
         return "redirect:/admin/dashboard";
     }
+
+    @PostMapping("/admin/register-student")
+    public String registerStudent(@RequestParam("universityId") String universityId,
+                                  @RequestParam("fullName") String fullName,
+                                  @RequestParam("department") String department,
+                                  @RequestParam("password") String password,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            User student = recheckingService.registerStudent(universityId, fullName, department, password);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Student " + student.getFullName() + " (" + student.getUniversityId() + ") registered successfully!");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/dashboard";
+    }
 }

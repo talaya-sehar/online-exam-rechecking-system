@@ -10,6 +10,7 @@ import edu.uog.online_exam_rechecking_system.service.RecheckingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 
@@ -34,7 +35,7 @@ class RecheckingDeadlineTest {
         examResultRepository = mock(ExamResultRepository.class);
         recheckingRequestRepository = mock(RecheckingRequestRepository.class);
         userRepository = mock(UserRepository.class);
-        recheckingService = new RecheckingService(examResultRepository, recheckingRequestRepository, userRepository);
+        recheckingService = new RecheckingService(examResultRepository, recheckingRequestRepository, userRepository, mock(PasswordEncoder.class));
         dashboardController = new DashboardController(userRepository, examResultRepository, recheckingRequestRepository, recheckingService);
     }
 

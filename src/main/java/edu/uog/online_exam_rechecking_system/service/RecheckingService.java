@@ -6,6 +6,7 @@ import edu.uog.online_exam_rechecking_system.model.User;
 import edu.uog.online_exam_rechecking_system.repository.ExamResultRepository;
 import edu.uog.online_exam_rechecking_system.repository.RecheckingRequestRepository;
 import edu.uog.online_exam_rechecking_system.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +19,16 @@ public class RecheckingService {
     private final ExamResultRepository examResultRepository;
     private final RecheckingRequestRepository recheckingRequestRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public RecheckingService(ExamResultRepository examResultRepository,
                              RecheckingRequestRepository recheckingRequestRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             PasswordEncoder passwordEncoder) {
         this.examResultRepository = examResultRepository;
         this.recheckingRequestRepository = recheckingRequestRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // BR-01: Seven-Day Submission Deadline (Day 0 to Day 7 allowed)
@@ -160,5 +164,31 @@ public class RecheckingService {
 
         result.setObtainedMarks(updatedMarks);
         examResultRepository.save(result);
+    }
+
+    // Admin Workflow: Register a New Student Account
+    public User registerStudent(String universityId, String fullName, String department, String rawPassword) {
+        String cleanUniversityId = (universityId == null) ? "" : universityId.trim();
+        String cleanFullName = (fullName == null) ? "" : fullName.trim();
+        String cleanDepartment = (department == null) ? "" : department.trim();
+
+        if (cleanUniversityId.isEmpty() || cleanFullName.isEmpty() || cleanDepartment.isEmpty()) {
+            throw new IllegalArgumentException("University ID, full name, and department are required.");
+        }
+        if (rawPassword == null || rawPassword.length() < 6) {
+            throw new IllegalArgumentException("Initial password must be at least 6 characters long.");
+        }
+        if (userRepository.findByUniversityId(cleanUniversityId).isPresent()) {
+            throw new IllegalStateException("A user with University ID " + cleanUniversityId + " already exists.");
+        }
+
+        User student = new User();
+        student.setUniversityId(cleanUniversityId);
+        student.setFullName(cleanFullName);
+        student.setDepartment(cleanDepartment);
+        student.setRole("STUDENT");
+        student.setPassword(passwordEncoder.encode(rawPassword));
+
+        return userRepository.save(student);
     }
 }

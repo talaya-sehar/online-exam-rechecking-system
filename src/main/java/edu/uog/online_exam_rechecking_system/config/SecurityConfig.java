@@ -20,12 +20,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/student/**").hasRole("STUDENT")
-                .anyRequest().authenticated()
-            )
+    .authorizeHttpRequests(auth -> auth
+        .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
+        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+        .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+        .requestMatchers("/student/**", "/api/student/**").hasRole("STUDENT")
+        .anyRequest().authenticated()
+    )
+    .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+    
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")

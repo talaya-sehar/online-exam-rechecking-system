@@ -116,10 +116,11 @@ public class RecheckingService {
             request.setStatus("REJECTED");
             request.setRevisedMarks(request.getOriginalMarks());
             request.setAdminComments(adminComments.trim());
-        } else {
+       } else {
             throw new IllegalArgumentException("Invalid decision action.");
         }
 
+        request.setDecisionDate(LocalDate.now());
         recheckingRequestRepository.save(request);
     }
 

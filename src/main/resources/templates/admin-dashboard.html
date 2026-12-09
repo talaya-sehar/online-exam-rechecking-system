@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 
     <!-- UOG Official Edge-to-Edge Banner -->
     <header class="uog-topbar">
@@ -57,206 +57,77 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
-        <!-- Summary Metrics Row -->
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-md-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small fw-semibold">TOTAL REQUESTS</div>
-                        <div class="fs-3 fw-bold text-dark mt-1" th:text="${#lists.size(requests)}">0</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
-                    <div class="card-body">
-                        <div class="text-muted small fw-semibold">PENDING REVIEW</div>
-                        <div class="fs-3 fw-bold text-warning mt-1" th:text="${pendingCount}">0</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
-                    <div class="card-body">
-                        <div class="text-muted small fw-semibold">APPROVED</div>
-                        <div class="fs-3 fw-bold text-success mt-1" th:text="${approvedCount}">0</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
-                    <div class="card-body">
-                        <div class="text-muted small fw-semibold">REJECTED</div>
-                        <div class="fs-3 fw-bold text-danger mt-1" th:text="${rejectedCount}">0</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Split Layout: Left = 2 Big Dashboard Buttons | Right = 4 Summary Metric Cards -->
+        <div class="row g-4 align-items-stretch my-2">
 
-        <!-- Section 1: Student Re-checking Requests Queue -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header text-white py-3 d-flex justify-content-between align-items-center" style="background-color: #153864;">
-                <h5 class="mb-0 fw-semibold"><i class="bi bi-inbox-fill me-2"></i>Student Re-checking Requests</h5>
-                <span class="small opacity-75">Review &amp; Finalize Decisions</span>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Req ID</th>
-                                <th>Student</th>
-                                <th>Subject</th>
-                                <th>Submitted</th>
-                                <th>Student Reason</th>
-                                <th>Marks</th>
-                                <th>Status</th>
-                                <th class="text-end">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${#lists.isEmpty(requests)}">
-                                <td colspan="8" class="text-center py-4 text-muted">No rechecking requests submitted yet.</td>
-                            </tr>
-                            <tr th:each="req : ${requests}">
-                                <td class="fw-bold" th:text="'#REQ-' + ${req.requestId}">#REQ-1</td>
-                                <td>
-                                    <div class="fw-semibold" th:text="${req.student.fullName}">Talaya Sehar</div>
-                                    <div class="small text-muted" th:text="${req.student.universityId}">25011598-001</div>
-                                </td>
-                                <td>
-                                    <span class="fw-bold text-primary" th:text="${req.examResult.subjectCode}">DS-201</span><br>
-                                    <span class="small" th:text="${req.examResult.subjectName}">Software Engineering</span>
-                                </td>
-                                <td class="small" th:text="${req.submissionDate}">2026-11-29</td>
-                                <td class="small" style="max-width: 220px;" th:text="${req.reason}">Recounting check</td>
-                                <td>
-                                    <span class="badge bg-secondary" th:text="${req.originalMarks} + ' / ' + ${req.examResult.totalMarks}">68 / 100</span>
-                                    <div th:if="${req.revisedMarks != null and req.status == 'APPROVED'}" class="small fw-bold text-success mt-1">
-                                        Revised: <span th:text="${req.revisedMarks}">74</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span th:if="${req.status == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
-                                    <span th:if="${req.status == 'APPROVED'}" class="badge bg-success">APPROVED</span>
-                                    <span th:if="${req.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
-                                </td>
-                                <td class="text-end">
-                                    <button th:if="${req.status == 'PENDING'}"
-                                            type="button"
-                                            class="btn btn-sm btn-uog"
-                                            data-bs-toggle="modal"
-                                            th:data-bs-target="'#reviewModal-' + ${req.requestId}">
-                                        <i class="bi bi-check2-square me-1"></i> Review
-                                    </button>
-                                    <span th:unless="${req.status == 'PENDING'}" class="small text-muted">
-                                        <i class="bi bi-lock-fill me-1"></i> Finalized
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 2: Published Examination Results Directory -->
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold" style="color: #153864;">
-                    <i class="bi bi-journal-check me-2"></i>Published Student Results
-                </h5>
-                <span class="small text-muted">Reflects updated marks after approval</span>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Roll No</th>
-                                <th>Student Name</th>
-                                <th>Subject Code</th>
-                                <th>Subject Name</th>
-                                <th>Marks</th>
-                                <th>Published Date</th>
-                                <th class="text-end">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${#lists.isEmpty(results)}">
-                                <td colspan="7" class="text-center py-4 text-muted">No results published yet.</td>
-                            </tr>
-                            <tr th:each="res : ${results}">
-                                <td class="fw-semibold" th:text="${res.student.universityId}">25011598-001</td>
-                                <td th:text="${res.student.fullName}">Talaya Sehar</td>
-                                <td class="fw-bold text-primary" th:text="${res.subjectCode}">DS-201</td>
-                                <td th:text="${res.subjectName}">Software Engineering</td>
-                                <td><span class="badge bg-secondary" th:text="${res.obtainedMarks} + ' / ' + ${res.totalMarks}">68 / 100</span></td>
-                                <td th:text="${res.announcementDate}">2026-11-29</td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-primary"
-                                            data-bs-toggle="modal"
-                                            th:data-bs-target="'#editResultModal-' + ${res.resultId}">
-                                        <i class="bi bi-pencil me-1"></i> Edit Marks
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal 1: Review & Approve/Reject Request -->
-        <div th:each="req : ${requests}" th:if="${req.status == 'PENDING'}" th:id="'reviewModal-' + ${req.requestId}" class="modal fade" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form th:action="@{/admin/process-request}" method="post">
-                        <div class="modal-header text-white" style="background-color: #153864;">
-                            <h5 class="modal-title" th:text="'Review Request #REQ-' + ${req.requestId}">Review Request</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <!-- LEFT SIDE: Two Big Dashboard Navigation Buttons -->
+            <div class="col-lg-5 d-flex flex-column gap-3 justify-content-between">
+                <a th:href="@{/admin/requests}"
+                   class="btn text-white text-start p-4 shadow-sm rounded-3 d-flex justify-content-between align-items-center flex-grow-1"
+                   style="background-color: #153864;">
+                    <div>
+                        <div class="fs-5 fw-bold mb-1">
+                            <i class="bi bi-inbox-fill me-2"></i>Student Re-checking Requests
                         </div>
-                        <div class="modal-body">
-                            <input type="hidden" name="requestId" th:value="${req.requestId}">
+                        <div class="small opacity-75">Open queue to review, approve, or reject requests</div>
+                    </div>
+                    <i class="bi bi-arrow-right-circle-fill fs-3 ms-3"></i>
+                </a>
 
-                            <div class="p-3 bg-light rounded border mb-3 small">
-                                <div><strong>Student:</strong> <span th:text="${req.student.fullName + ' (' + req.student.universityId + ')'}"></span></div>
-                                <div><strong>Subject:</strong> <span th:text="${req.examResult.subjectCode + ' - ' + req.examResult.subjectName}"></span></div>
-                                <div><strong>Original Marks:</strong> <span th:text="${req.originalMarks + ' / ' + req.examResult.totalMarks}"></span></div>
-                                <div class="mt-2"><strong>Student Reason:</strong><br><span class="text-dark" th:text="${req.reason}"></span></div>
-                            </div>
+                <a th:href="@{/admin/results}"
+                   class="btn btn-outline-dark bg-white text-start p-4 shadow-sm rounded-3 d-flex justify-content-between align-items-center flex-grow-1 border-2"
+                   style="border-color: #153864; color: #153864;">
+                    <div>
+                        <div class="fs-5 fw-bold mb-1">
+                            <i class="bi bi-journal-check me-2"></i>Published Student Results
+                        </div>
+                        <div class="small text-muted">View all published subject marks and edit scores</div>
+                    </div>
+                    <i class="bi bi-arrow-right-circle-fill fs-3 ms-3"></i>
+                </a>
+            </div>
 
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Official Decision <span class="text-danger">*</span></label>
-                                <select class="form-select" name="decision" required>
-                                    <option value="APPROVED">Approve &amp; Update Marks</option>
-                                    <option value="REJECTED">Reject (No Change in Marks)</option>
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Revised Marks (Required if Approved)</label>
-                                <input type="number" class="form-control" name="revisedMarks"
-                                       th:value="${req.originalMarks}" min="0" th:max="${req.examResult.totalMarks}">
-                                <div class="form-text">Max marks: <span th:text="${req.examResult.totalMarks}">100</span></div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Official Examination Remarks <span class="text-danger">*</span></label>
-                                <textarea class="form-control" name="adminComments" rows="3"
-                                          placeholder="Enter verification note (e.g., Recounted Q4 total; marks increased from 68 to 74)..." required></textarea>
+            <!-- RIGHT SIDE: Four Summary Metric Cards (2x2 Grid) -->
+            <div class="col-lg-7">
+                <div class="row g-3 h-100">
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body d-flex flex-column justify-content-center p-4">
+                                <div class="text-muted small fw-semibold">TOTAL REQUESTS</div>
+                                <div class="fs-2 fw-bold text-dark mt-2" th:text="${#lists.size(requests)}">0</div>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-uog">Save Decision</button>
+                    </div>
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                            <div class="card-body d-flex flex-column justify-content-center p-4">
+                                <div class="text-muted small fw-semibold">PENDING REVIEW</div>
+                                <div class="fs-2 fw-bold text-warning mt-2" th:text="${pendingCount}">0</div>
+                            </div>
                         </div>
-                    </form>
+                    </div>
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+                            <div class="card-body d-flex flex-column justify-content-center p-4">
+                                <div class="text-muted small fw-semibold">APPROVED</div>
+                                <div class="fs-2 fw-bold text-success mt-2" th:text="${approvedCount}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                            <div class="card-body d-flex flex-column justify-content-center p-4">
+                                <div class="text-muted small fw-semibold">REJECTED</div>
+                                <div class="fs-2 fw-bold text-danger mt-2" th:text="${rejectedCount}">0</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
         </div>
 
-        <!-- Modal 2: Publish New Result -->
+        <!-- Modal: Publish New Result -->
         <div id="publishResultModal" class="modal fade" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -309,34 +180,7 @@
             </div>
         </div>
 
-        <!-- Modal 3: Edit Existing Result Marks (FR-09) -->
-        <div th:each="res : ${results}" th:id="'editResultModal-' + ${res.resultId}" class="modal fade" tabindex="-1">
-            <div class="modal-dialog modal-sm">
-                <div class="modal-content">
-                    <form th:action="@{/admin/update-result}" method="post">
-                        <div class="modal-header text-white" style="background-color: #153864;">
-                            <h6 class="modal-title" th:text="'Edit Marks: ' + ${res.subjectCode}">Edit Marks</h6>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            <input type="hidden" name="resultId" th:value="${res.resultId}">
-                            <p class="small text-muted mb-2">
-                                Student: <strong th:text="${res.student.universityId}"></strong>
-                            </p>
-                            <label class="form-label fw-semibold small">Obtained Marks (0–<span th:text="${res.totalMarks}">100</span>)</label>
-                            <input type="number" class="form-control" name="obtainedMarks"
-                                   th:value="${res.obtainedMarks}" min="0" th:max="${res.totalMarks}" required>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-sm btn-uog">Update</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal 4: Register New Student -->
+        <!-- Modal: Register New Student -->
         <div id="registerStudentModal" class="modal fade" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">

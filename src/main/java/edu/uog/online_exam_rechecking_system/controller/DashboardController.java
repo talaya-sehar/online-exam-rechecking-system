@@ -100,6 +100,28 @@ public class DashboardController {
         return "admin-dashboard";
     }
 
+    // Separate Dashboard 1: Student Re-checking Requests
+    @GetMapping("/admin/requests")
+    public String adminRequestsDashboard(Authentication authentication, Model model) {
+        User admin = userRepository.findByUniversityId(authentication.getName()).orElseThrow();
+        List<RecheckingRequest> allRequests = recheckingRequestRepository.findAllByOrderBySubmissionDateDesc();
+
+        model.addAttribute("user", admin);
+        model.addAttribute("requests", allRequests);
+        return "admin-requests";
+    }
+
+    // Separate Dashboard 2: Published Student Results
+    @GetMapping("/admin/results")
+    public String adminResultsDashboard(Authentication authentication, Model model) {
+        User admin = userRepository.findByUniversityId(authentication.getName()).orElseThrow();
+        List<ExamResult> allResults = examResultRepository.findAll();
+
+        model.addAttribute("user", admin);
+        model.addAttribute("results", allResults);
+        return "admin-results";
+    }
+
     @PostMapping("/admin/process-request")
     public String processRequest(@RequestParam("requestId") Integer requestId,
                                  @RequestParam("decision") String decision,
@@ -113,7 +135,7 @@ public class DashboardController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        return "redirect:/admin/dashboard";
+        return "redirect:/admin/requests";
     }
 
     @PostMapping("/admin/publish-result")
@@ -133,7 +155,7 @@ public class DashboardController {
         }
         return "redirect:/admin/dashboard";
     }
-    
+
     @PostMapping("/admin/update-result")
     public String updateResult(@RequestParam("resultId") Integer resultId,
                                @RequestParam("obtainedMarks") Integer obtainedMarks,
@@ -144,7 +166,7 @@ public class DashboardController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        return "redirect:/admin/dashboard";
+        return "redirect:/admin/results";
     }
 
     @PostMapping("/admin/register-student")
